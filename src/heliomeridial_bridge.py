@@ -21,10 +21,15 @@ EL = {"Mercury": (0.38710, 0.20563, 77.46, 87.969),
       "Venus":   (0.72333, 0.00677, 131.60, 224.701),
       "Mars":    (1.52368, 0.09340, 336.04, 686.980),
       "Jupiter": (5.20260, 0.04849, 14.75, 4332.59),
-      "Saturn":  (9.55491, 0.05551, 92.43, 10759.2)}
+      "Saturn":  (9.55491, 0.05551, 92.43, 10759.2),
+      # the invisible planets (optional, for the Invisible Planet Pack of the 36 Calendars)
+      "Uranus":  (19.18917, 0.04726, 170.95, 30688.5),
+      "Neptune": (30.06992, 0.00859, 44.96, 60182.0),
+      "Pluto":   (39.48212, 0.24882, 224.07, 90560.0)}
 EARTH_DAYS = 365.256
 ORDER = ["Mercury", "Venus", "Mars", "Jupiter", "Saturn"]
-GL = {"Mercury": "☿", "Venus": "♀", "Mars": "♂", "Jupiter": "♃", "Saturn": "♄"}
+OUTER = ["Uranus", "Neptune", "Pluto"]
+GL = {"Mercury": "☿", "Venus": "♀", "Mars": "♂", "Jupiter": "♃", "Saturn": "♄", "Uranus": "♅", "Neptune": "♆", "Pluto": "♇"}
 
 def wrap(x): return (x + 180) % 360 - 180
 
@@ -136,7 +141,64 @@ def sheet(pdf):
         "and closest approach, when the planet is near and fast.", 6, va="top", color="#555")
     txt(ax, 16, 18, "Mean orbits, J2000. The near and far columns hold Mercury's and Mars's own oval orbits; "
         "Venus, Jupiter and Saturn keep to one. R marks: right 19 times in 20.", 6, va="top", color="#555")
+    txt(ax, 16, 13.5, "Overleaf: Uranus, Neptune and Pluto, for the Invisible Planet Pack.", 6, va="top", color="#555")
     pdf.savefig(fig); plt.close(fig)
+
+def outer_sheet(pdf):
+    """Overleaf: the invisible planets, by the same four steps."""
+    fig, ax = page()
+    txt(ax, 16, 289, "Overleaf: the invisible planets", 14, weight="bold", va="top")
+    txt(ax, 16, 282.4, "For the Invisible Planet Pack of the 36 Calendars: Uranus, Neptune and Pluto, by the same four steps. "
+        "An optional addition.", 7.2, va="top", color="#555")
+    heading(ax, 16, 275, "The same four steps", 9)
+    lines(ax, 16, 269.8, [
+        "§1–2|  Earth = the Sun's degree + 180°; the planet's degree from its own calendar (one box a season or a half-year:",
+        "   the same rule, (box − 1) ÷ boxes in the month × 30); separation = from the Earth forward to the planet.",
+        "§3–4|  Add the correction below (♇: near, mean or far by its sign). So far out, the correction never passes 3°,",
+        "   and the planet is retrograde for about five months of every year, around opposition (separation 0°).",
+    ], fs=6.7, step=3.5)
+    heading(ax, 16, 251, "The Correction: degrees to add to the calendar degree", 9)
+    head = ["separation"]; widths = [17]
+    for n in OUTER:
+        c = cols(n)
+        if len(c) == 3:
+            head += [f"{GL[n]} near", f"{GL[n]} mean", f"{GL[n]} far"]; widths += [13.5, 13.5, 13.5]
+        else:
+            head += [f"{GL[n]}"]; widths += [13.5]
+    rows = []
+    for d in range(0, 360, 10):
+        r = [f"{d}°"]
+        for n in OUTER:
+            R = "R" if retro(n, d) else ""
+            for v in TABLE(n)[d]:
+                r.append((f"{v:+d}" if v else "0") + R)
+        rows.append(r)
+    table(ax, 16, 246.6, head, rows, widths, fs=5.9, rh=3.95)
+    X, Y = 120, 246.6
+    heading(ax, X, Y + 4.4, "♇: column by sign", 8.6)
+    names = ["near", "mean", "far"]
+    srows = [[GLYPH[sg], names[column_for("Pluto", sg)]] for sg in range(12)]
+    table(ax, X, Y, ["sign", "column"], srows, [10, 13], fs=6, rh=3.6)
+    # worked example: 1 December 2026, read off the pack's sheets
+    sun, pl = 249, 306
+    earth = (sun + 180) % 360; sep = (pl - earth) % 360
+    c = round(lookup("Pluto", sep, pl // 30)); col = names[column_for("Pluto", pl // 30)]
+    lo = sep // 10 * 10
+    heading(ax, 16, 92, "Example: 1 December 2026", 8.6)
+    lines(ax, 16, 87, [
+        f"Sun ♐9 ({sun}°), so the Earth stands at ♊9 ({earth}°). Pluto, from its calendar: 8th month ♒, box 9 of 39,",
+        f"(9 − 1) ÷ 39 × 30 = 6, ♒6 ({pl}°). Separation {pl} − {earth} = {sep}°. Pluto in ♒ uses the {col} column: between",
+        f"{lo}° ({TABLE('Pluto')[lo][column_for('Pluto', pl // 30)]:+d}) and {lo + 10}° ({TABLE('Pluto')[(lo + 10) % 360][column_for('Pluto', pl // 30)]:+d}), "
+        f"{c:+d}. Pluto from Earth: {pl} {c:+d} = {pl + c}°, {GLYPH[(pl + c) // 30]}{(pl + c) % 30}. The ephemeris gives ♒4.",
+    ], fs=6.7, step=3.5)
+    txt(ax, 16, 70, OUTER_CHECK[0], 6, va="top", color="#555")
+    txt(ax, 16, 66.6, OUTER_CHECK[1], 6, va="top", color="#555")
+    txt(ax, 16, 61, "Mean orbits, J2000. Pluto's oval orbit takes it from 30 to 49 times the Earth's distance; "
+        "the near and far columns hold it.", 6, va="top", color="#555")
+    pdf.savefig(fig); plt.close(fig)
+
+OUTER_CHECK = ("Checked against a planetary ephemeris every five days from 1900 to 2100, with true heliocentric degrees:",
+               "half of all readings within 0.2° of the planet's degree from Earth, every one within ¾°.")
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -144,6 +206,7 @@ def main():
     a = ap.parse_args()
     with PdfPages(a.out) as pdf:
         sheet(pdf)
+        outer_sheet(pdf)
     print("wrote", a.out)
 
 if __name__ == "__main__":

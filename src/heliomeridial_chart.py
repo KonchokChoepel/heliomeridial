@@ -29,10 +29,10 @@ D0, M0 = 297.8501921, 134.9633964                 # mean elongation, mean anomal
 PERIHELION = 282.94                               # longitude of the Sun's perigee
 MOON_DAY = 360 / SYN                               # 12.19° east of the Sun per day
 
-def elong(n):
-    """Moon east of the Sun at the 18:00 that begins day n of the Moon–Sun sheet (New Moon mid-box 1)."""
-    d = MOON_DAY * (n - 1.5)
-    return d + 0.658 * math.sin(math.radians(2 * d))          # with the variation
+def elong(k):
+    """Moon east of the Sun k days after the mean New Moon, with the variation."""
+    d = MOON_DAY * k
+    return d + 0.658 * math.sin(math.radians(2 * d))
 
 def oval(k):
     """Days since the Moon's perigee -> her oval orbit's push (equation of centre)."""
@@ -49,25 +49,52 @@ def first_perigee(year):
     m = (M0 + 360 / ANO * (j0 - J2000)) % 360
     return 1 + ((360 - m) % 360) / (360 / ANO)
 
-OFFSETS = [round(ANO * n, 1) for n in range(14)]
+def first_new_moon(year):
+    """The year's first mean New Moon, as January day and tenths (Universal Time)."""
+    j0 = jd(year, 1, 1)
+    e = (D0 + 360 / SYN * (j0 - J2000)) % 360
+    return 1 + ((360 - e) % 360) / (360 / SYN)
+
+def hours(x):
+    """days and fraction -> whole hours"""
+    return round(x * 24)
+
+def dh(h):
+    """whole hours -> 'day·hour'"""
+    return f"{h // 24}·{h % 24:02d}"
+
+OFFSETS = [hours(ANO * n) for n in range(14)]          # perigee steps, in hours
+LUNATIONS = [hours(SYN * n) for n in range(14)]        # New Moon steps, in hours
+CHECK_LINE_1 = ("Checked against the Moon's true place at random moments over 200 years, in every time zone: half of all "
+                "readings within 0.8°, nine in ten")
+CHECK_LINE_2 = "within 1.7°, the worst 3.1°. By 12° a day from the New Moon alone: half within 4°, the worst 10½°."
 
 def doy(date):
     return date.timetuple().tm_yday
 
-def moon_by_hand(sun_deg, n, h, date, clock_h, zone_h):
-    """The sheet's Moon procedure, exactly as printed. Returns (Moon, parts)."""
-    e = round(elong(n), 1) + round(MOON_DAY / 24, 2) * h
-    fp = round(first_perigee(date.year), 1)
-    t = doy(date) + (clock_h - zone_h) / 24
-    since = t - fp
-    if since < 0:
-        fp = round(first_perigee(date.year - 1), 1)
-        t += (datetime.date(date.year - 1, 12, 31).timetuple().tm_yday)
-        since = t - fp
-    k = round(since - max(o for o in OFFSETS if o <= since)) % 28
+def count(first, steps, date, clock_h, zone_h):
+    """Days and hours since the last step of a count that begins at the year's first event: write the
+    moment as day of the year and hour (Universal Time), subtract the first, take off the largest step.
+    Everything in whole hours. Returns (hours since the last step, hours since the first)."""
+    ut = clock_h - zone_h
+    t = doy(date) * 24 + round(ut)
+    f = hours(first(date.year))
+    if t < f:
+        f = hours(first(date.year - 1))
+        t += datetime.date(date.year - 1, 12, 31).timetuple().tm_yday * 24
+    since = t - f
+    return since - max(o for o in steps if o <= since), since
+
+def moon_by_hand(sun_deg, date, clock_h, zone_h):
+    """The sheet's Moon procedure, exactly as printed: the Moon tables' own New Moon and perigee counts.
+    Returns (Moon, parts)."""
+    nm, _ = count(first_new_moon, LUNATIONS, date, clock_h, zone_h)
+    e = round(elong(nm // 24), 1) + round(MOON_DAY / 24, 2) * (nm % 24)
+    pk, since = count(first_perigee, OFFSETS, date, clock_h, zone_h)
+    k = round(pk / 24) % 28
     p = round(oval(k), 1)
     s = round(sun_term(int(sun_deg // 30)), 1)
-    return (sun_deg + e + p + s) % 360, dict(e=e, k=k, p=p, s=s, since=since)
+    return (sun_deg + e + p + s) % 360, dict(e=e, nm=nm, k=k, p=p, s=s, since=since, pk=pk)
 
 # ---------------------------------------------------------------- drawing
 def page():
@@ -133,20 +160,21 @@ BIRTH = dict(name="Aidan John Walsh", place="Benoni", lat=-26.19, lon=28.32, zon
 SHEETS = {
     "Sun":     (10, 9, 20, 30),
     "Moon":    (6, None, 4, 29),          # the Moon–Sun sheet: the 1st is the New Moon
-    "Mercury": (6, 10, 3, 8),
-    "Venus":   (10, 8, 1, 19),
-    "Mars":    (2, 10, 34, 48),
-    "Jupiter": (4, 6, 2, 13),             # slow sheet: one box a lunation
-    "Saturn":  (1, 6, 6, 31),             # slow sheet
-    "Nodes":   (11, 4, 13, 19),           # slow sheet, counted backwards
+    "Mercury": (6, 10, 3, 9),
+    "Venus":   (9, 7, 18, 19),
+    "Mars":    (2, 10, 33, 47),
+    "Jupiter": (4, 6, 2, 14),             # slow sheet: one box a lunation
+    "Saturn":  (1, 6, 5, 31),             # slow sheet
+    "Nodes":   (11, 4, 7, 19),            # slow sheet, its days counting down
 }
 ORDN = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th", "10th", "11th", "12th"]
 
 def sheet_degree(name):
+    """One rule for every sheet: the share of the month already gone, (day − 1) ÷ days in the month × 30.
+    The Nodes' days count down, so there the day itself is the share still to go: day ÷ days × 30."""
     m, sg, day, ml = SHEETS[name]
-    if name == "Sun": return 30*sg + day - 1
-    share = (day - 0.5) / ml * 30
-    return 30*sg + (30 - share if name == "Nodes" else share)
+    if name == "Nodes": return 30*sg + day / ml * 30
+    return 30*sg + (day - 1) / ml * 30
 
 def where(name):
     m, sg, day, ml = SHEETS[name]
@@ -159,12 +187,11 @@ def example():
     def geo(o):
         o.compute(t, epoch=t); return math.degrees(ephem.Ecliptic(o, epoch=t).lon) % 360
     rows = []; bodies = []
-    sun_deg = sheet_degree("Sun")
+    sun_deg = round(sheet_degree("Sun"))
     rows.append(["☉ Sun", "Sun: " + where("Sun"), deg(sun_deg), "", deg(sun_deg), deg(geo(ephem.Sun()))])
     bodies.append(("☉", sun_deg))
-    n = SHEETS["Moon"][2]; h = (b["clock"] - 18)
-    moon, parts = moon_by_hand(sun_deg, n, h, b["date"], b["clock"], b["zone"])
-    rows.append(["☽ Moon", f"Moon–Sun: {where('Moon')}, {round(h*60)} min", f"☉ + {parts['e']:.1f}",
+    moon, parts = moon_by_hand(sun_deg, b["date"], b["clock"], b["zone"])
+    rows.append(["☽ Moon", f"Moon tables: {parts['nm'] // 24} d {parts['nm'] % 24} h after New Moon", f"☉ + {parts['e']:.1f}",
                  f"{parts['p']:+.1f} {parts['s']:+.1f}", deg(round(moon)), deg(geo(ephem.Moon()))])
     bodies.append(("☽", round(moon)))
     earth = (sun_deg + 180) % 360
@@ -194,11 +221,11 @@ def method(pdf, rows, A, M, chart):
     lines(ax, 16, 269.8, [
         "§1 The moment.|  Date, clock time, place. Local mean time = clock + 4 min × (longitude − zone meridian);",
         "   in summer time, take one hour off the clock first.",
-        "§2 The Sun.|  Sun sheet: the month is the sign, the day less one the degree. The day begins at 18:00.",
-        "§3 The Moon.|  Moon–Sun sheet and the Moon tables overleaf: about 1° from her true place.",
-        "§4 The planets.|  Own sheet: the month's sign, and the share of it gone, (day − ½) ÷ days in the month × 30.",
-        "   Then the Bridge, to the Earth's view.",
-        "§5 The Nodes.|  Nodes sheet: the North Node's sign, its degree counted backwards; the South Node opposite.",
+        "§2 The Sun.|  Sun sheet: the month is the sign; the degree is the share of it gone, (day − 1) ÷ days in the",
+        "   month × 30 (in a 30-day month, the day less one). The day begins at 18:00, your own clock.",
+        "§3 The Moon.|  The Moon tables overleaf, by their own New Moon and perigee counts: about 1° from her true place.",
+        "§4 The planets.|  Own sheet: the month's sign, the degree by the same rule. Then the Bridge, to the Earth's view.",
+        "§5 The Nodes.|  Nodes sheet: the North Node's sign; its days count down, so day ÷ days in the month × 30. South opposite.",
         "§6 The angles.|  The Heliomeridial, reading A: set today's mark to the local mean time and read the",
         "   Ascendant (AC) on the eastern horizon, the MC on the meridian.",
         "§7 The wheel.|  Write the AC's sign in house 1 and the rest in order round the wheel; place each body",
@@ -232,65 +259,71 @@ def method(pdf, rows, A, M, chart):
         6.4, va="top", color="#555")
     pdf.savefig(fig); plt.close(fig)
 
-def moon_page(pdf):
+def moon_page(pdf, rows):
     fig, ax = page()
     txt(ax, 16, 289, "The Moon: from the count to her true place", 14, weight="bold", va="top")
-    txt(ax, 16, 282.4, "The 29- and 30-day months keep the Moon's phase on the right day for life. Her oval "
-        "orbit and the hour of the day do the rest: three small additions.", 7.2, va="top", color="#555")
+    txt(ax, 16, 282.4, "The Moon–Sun sheet keeps her phase for life. For her degree these tables keep their own two counts, "
+        "from the year's first New Moon and first perigee.", 7.2, va="top", color="#555")
     heading(ax, 16, 275, "Four Steps", 9)
     lines(ax, 16, 269.8, [
-        "§1 East of the Sun.|  Day n of the Moon–Sun sheet, and h hours since the 18:00 that began it:",
-        "   table A, plus 0.51° for each hour.",
-        "§2 Her oval.|  The year's first perigee from table C; subtract it from the day of the year (with the",
-        "   hour, in tenths of a day, Universal Time), take off the largest step in table D; table B, by those days.",
-        "   Before the year's first perigee, use last year's and add 365 (366 after a leap year).",
+        "§1 East of the Sun.|  Write the moment as day of the year · hour, Universal Time. Subtract the year's first",
+        "   New Moon (table C) and take off the largest New Moon step in table D, borrowing 24 hours for a day:",
+        "   the days and hours since New Moon. Table A by the days, plus 0.51° for each hour.",
+        "§2 Her oval.|  The same count from the year's first perigee and its steps: table B by the nearest whole day.",
+        "   Before the year's first New Moon or perigee, count from last year's and add 365 (366 after a leap year).",
         "§3 The Sun's oval.|  Table E, by the Sun's sign.",
         "§4 Add.|  Moon = the Sun's degree + A + B + E.",
     ], fs=6.8, step=3.55)
-    # A: elongation by day
-    heading(ax, 16, 244, "A  East of the Sun, at 18:00", 8.4)
-    rowsA = [[str(n), f"{elong(n):.1f}", str(n + 15), f"{elong(n + 15):.1f}"] for n in range(1, 16)]
-    table(ax, 16, 239.8, ["day", "°", "day", "°"], rowsA, [9, 13, 9, 13], fs=6.2, rh=3.5)
-    # B: oval by days since perigee
-    heading(ax, 66, 244, "B  Her oval", 8.4)
+    heading(ax, 16, 241, "A  East of the Sun", 8.4)
+    rowsA = [[str(k), f"{elong(k):.1f}", str(k + 15), f"{elong(k + 15):.1f}"] for k in range(15)]
+    table(ax, 16, 236.8, ["days", "°", "days", "°"], rowsA, [9, 13, 9, 13], fs=6.2, rh=3.5)
+    heading(ax, 66, 241, "B  Her oval", 8.4)
     rowsB = [[str(k), f"{oval(k):+.1f}", str(k + 14), f"{oval(k + 14):+.1f}"] for k in range(14)]
-    table(ax, 66, 239.8, ["days", "°", "days", "°"], rowsB, [9, 12, 9, 12], fs=6.2, rh=3.5)
-    # E: sun term
-    heading(ax, 116, 244, "E  The Sun's oval", 8.4)
-    rowsE = [[GLYPH[s], f"{sun_term(s):+.1f}"] for s in range(12)]
-    table(ax, 116, 239.8, ["Sun in", "°"], rowsE, [11, 12], fs=6.2, rh=3.5)
-    # D: perigee steps
-    heading(ax, 148, 244, "D  Perigee steps", 8.4)
-    rowsD = [[str(n), f"{OFFSETS[n]:.1f}"] for n in range(14)]
-    table(ax, 148, 239.8, ["n", "days"], rowsD, [8, 13], fs=6.2, rh=3.5)
-    txt(ax, 172, 239.8, "Day of year\nbefore each\nmonth:", 5.8, va="top", linespacing=1.3)
+    table(ax, 66, 236.8, ["days", "°", "days", "°"], rowsB, [9, 12, 9, 12], fs=6.2, rh=3.5)
+    heading(ax, 116, 241, "E  The Sun's oval", 8.4)
+    rowsE = [[GLYPH[k], f"{sun_term(k):+.1f}"] for k in range(12)]
+    table(ax, 116, 236.8, ["Sun in", "°"], rowsE, [11, 12], fs=6.2, rh=3.5)
+    heading(ax, 150, 241, "D  Steps", 8.4)
+    rowsD = [[str(n), dh(LUNATIONS[n]), dh(OFFSETS[n])] for n in range(14)]
+    table(ax, 150, 236.8, ["n", "New Moon", "perigee"], rowsD, [5, 14, 12], fs=6.2, rh=3.5)
+    txt(ax, 184, 236.8, "Day of year\nbefore each\nmonth:", 5.8, va="top", linespacing=1.3)
     cum = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334]
     for i, c in enumerate(cum):
-        txt(ax, 172, 228.5 - 3.3 * i, f"{datetime.date(2001, i + 1, 1):%b} {c}", 5.9, va="top")
-    txt(ax, 172, 188.5, "leap years:\n+1 from Mar", 5.6, va="top", linespacing=1.3, color="#555")
-    # C: first perigee by year
-    heading(ax, 16, 180, "C  The year's first perigee: January day and tenths, Universal Time", 8.4)
+        txt(ax, 184, 225.5 - 3.3 * i, f"{datetime.date(2001, i + 1, 1):%b} {c}", 5.9, va="top")
+    txt(ax, 184, 185.5, "leap years:\n+1 from Mar", 5.6, va="top", linespacing=1.3, color="#555")
+    heading(ax, 16, 180, "C  The year's first New Moon and first perigee: January day · hour, Universal Time", 8.4)
+    txt(ax, 16, 175.4, "Each cell: New Moon, then perigee.", 5.8, va="top", color="#555")
     cols = ["year"] + [f"+{i}" for i in range(10)]
     rowsC = []
     for dec in range(1900, 2101, 10):
         r = [str(dec)]
         for i in range(10):
             y = dec + i
-            r.append(f"{first_perigee(y):.1f}" if y <= 2100 else "")
+            r.append(f"{dh(hours(first_new_moon(y)))}  {dh(hours(first_perigee(y)))}" if y <= 2100 else "")
         rowsC.append(r)
-    table(ax, 16, 175.6, cols, rowsC, [12] + [15.5]*10, fs=6.1, rh=3.55)
-    p81, p80 = round(first_perigee(1981), 1), round(first_perigee(1980), 1)
-    since = 8.7 + 366 - p80
-    step = max(o for o in OFFSETS if o <= since)
+    table(ax, 16, 171.6, cols, rowsC, [10] + [16.8]*10, fs=5.7, rh=3.45)
+    b = BIRTH; ut = b["clock"] - b["zone"]
+    t = doy(b["date"]) * 24 + round(ut)
+    nm, s1 = count(first_new_moon, LUNATIONS, b["date"], b["clock"], b["zone"])
+    pk, s2 = count(first_perigee, OFFSETS, b["date"], b["clock"], b["zone"])
+    def first_line(fn):
+        f81, f80 = hours(fn(1981)), hours(fn(1980))
+        if t >= f81: return f"{dh(t)} − {dh(f81)} = {dh(t - f81)}"
+        return f"before 1981's first ({dh(f81)}), so 1980's: {dh(t)} + 366 days − {dh(f80)} = {dh(t + 366*24 - f80)}"
+    st1 = max(o for o in LUNATIONS if o <= s1); st2 = max(o for o in OFFSETS if o <= s2)
+    sun = round(sheet_degree("Sun"))
+    m, parts = moon_by_hand(sun, b["date"], b["clock"], b["zone"])
     lines(ax, 16, 94, [
-        f"§Example:|  8 January 1981, 18:41 SAST = 16:41 UT, day 8.7. Before 1981's first perigee ({p81:.1f}): take 1980's,",
-        f"   {p80:.1f}, and add 366 (1980 was a leap year): 8.7 + 366 − {p80:.1f} = {since:.1f}; less step {OFFSETS.index(step)} "
-        f"({step:.1f}) leaves {since - step:.1f}: {round(since - step)} days in table B, {oval(round(since - step)):+.1f}°.",
+        f"§Example:|  8 January 1981, 18:41 SAST = 16:41 UT: day · hour {dh(t)}.",
+        f"   New Moon: {first_line(first_new_moon)}; less step {LUNATIONS.index(st1)} ({dh(st1)}) leaves {dh(nm)}: "
+        f"table A {elong(nm // 24):.1f}, + {nm % 24} h × 0.51 = {parts['e']:.1f}°.",
+        f"   Perigee: {first_line(first_perigee)}; less step {OFFSETS.index(st2)} ({dh(st2)}) leaves {dh(pk)}: "
+        f"{parts['k']} days in table B, {parts['p']:+.1f}°.",
+        f"   Sun {deg(sun)}, table E {parts['s']:+.1f}°: Moon = {sun} + {parts['e']:.1f} {parts['p']:+.1f} {parts['s']:+.1f} = "
+        f"{deg(m)}, the ephemeris {rows[1][5]}.",
     ], fs=6.6, step=3.6)
-    txt(ax, 16, 76, "Checked against the Moon's true place for 200 years, the day boxes set on the mean New Moon: "
-        "half of all readings within 0.9°, nine in ten within 1.6°,", 6, va="top", color="#555")
-    txt(ax, 16, 72.6, "every one within 3°. By the 12°-a-day count alone: half within 4°, the worst 16°. The sheet's own wobble "
-        "(at most 11½ hours, 6°) adds where it falls.", 6, va="top", color="#555")
+    txt(ax, 16, 74, CHECK_LINE_1, 6, va="top", color="#555")
+    txt(ax, 16, 70.6, CHECK_LINE_2, 6, va="top", color="#555")
     pdf.savefig(fig); plt.close(fig)
 
 def wheel_page(pdf, title, chart, foot):
@@ -319,7 +352,7 @@ def main():
     with PdfPages(a.out) as pdf:
         chart = dict(s1=int(A // 30), asc=A, mc=M, bodies=bodies)
         method(pdf, rows, A, M, chart)
-        moon_page(pdf)
+        moon_page(pdf, rows)
         wheel_page(pdf, "The Wheel: whole sign, by hand", None, None)
     print("wrote", a.out)
 

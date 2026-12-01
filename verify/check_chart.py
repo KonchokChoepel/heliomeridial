@@ -1,8 +1,8 @@
 """Proof of the Heliomeridial Chart sheet.
 
-1. The Moon tables: at random moments over two centuries, set the Moon–Sun day box on
-   the mean New Moon, follow the four printed steps (tables A to E, the perigee count
-   with its previous-year rule) and compare with the Moon's true place (PyEphem).
+1. The Moon tables: at random moments over two centuries, in any time zone, follow the four
+   printed steps (tables A to E: the New Moon and perigee counts with their previous-year
+   rule) and compare with the Moon's true place (PyEphem).
 2. The worked chart, read off the 36 Calendars' own sheets: every body in its true sign.
 Run:  python3 verify/check_chart.py      (needs: pip install ephem)
 """
@@ -19,23 +19,21 @@ moon, sun = ephem.Moon(), ephem.Sun()
 errs, base = [], []
 for _ in range(20000):
     day = datetime.date(1900, 1, 1) + datetime.timedelta(days=random.randrange(0, 200*365))
-    clock = random.uniform(0, 24); zone = 2
+    clock = random.uniform(0, 24); zone = random.randint(-10, 12)
     ut = clock - zone
     t = ephem.Date(f"{day:%Y/%m/%d}") + ut/24
+    if not (1900 <= ephem.Date(t).datetime().year <= 2100): continue
     sun.compute(t, epoch=t); moon.compute(t, epoch=t)
     s = math.degrees(ephem.Ecliptic(sun, epoch=t).lon) % 360
     m = math.degrees(ephem.Ecliptic(moon, epoch=t).lon) % 360
-    j = jd(day.year, day.month, day.day, ut)
-    since = ((C.D0 + 360/C.SYN*(j - C.J2000)) % 360) / (360/C.SYN)
-    n = math.floor(since + 0.5) + 1; h = ((since + 0.5) % 1) * 24
-    got, _ = C.moon_by_hand(s, n, round(h), day, clock, zone)
+    got, parts = C.moon_by_hand(s, day, clock, zone)            # the printed four steps, own counts
     errs.append(abs(wrap(got - m)))
-    base.append(abs(wrap(s + 12.19*(n - 1) - m)))             # the 12°-a-day count alone
+    base.append(abs(wrap(s + C.MOON_DAY*parts["nm"]/24 - m)))  # 12° a day from the New Moon alone
 for e in (errs, base): e.sort()
 q = lambda e, f: e[int(f*(len(e) - 1))]
 print(f"Moon tables:      half within {q(errs,.5):.2f}°, nine in ten {q(errs,.9):.2f}°, all {errs[-1]:.2f}°")
 print(f"12° a day alone:  half within {q(base,.5):.2f}°, nine in ten {q(base,.9):.2f}°, all {base[-1]:.2f}°")
-ok &= q(errs, .5) <= 0.9 and q(errs, .9) <= 1.6 and errs[-1] <= 3 and q(base, .5) >= 4 and base[-1] >= 15
+ok &= q(errs, .5) <= 0.85 and q(errs, .9) <= 1.7 and errs[-1] <= 3.1 and q(base, .5) >= 4 and base[-1] >= 10
 
 rows, bodies, A, M = C.example()
 G = {g: i for i, g in enumerate(C.GLYPH)}

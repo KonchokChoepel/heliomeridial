@@ -8,12 +8,13 @@ Run:  python3 verify/check_bridge.py      (needs: pip install ephem)
 import math, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 import ephem
-from heliomeridial_bridge import lookup, ORDER, wrap, retro
+from heliomeridial_bridge import lookup, ORDER, OUTER, wrap, retro
 
 ok = True
+OUTER_MAX = 0.75; worst_outer = 0
 sun = ephem.Sun()
 print("planet    half within  9 in 10 within  all within   retrograde marks right")
-for n in ORDER:
+for n in ORDER + OUTER:
     b = getattr(ephem, n)(); errs = []; rmarks = []
     t0 = ephem.Date("1900/1/1")
     for k in range(0, 200*365, 5):
@@ -29,6 +30,7 @@ for n in ORDER:
     q = lambda f: errs[int(f*(len(errs) - 1))]
     right = sum(rmarks) / len(rmarks)
     print(f"{n:8s}  {q(.5):6.2f}°      {q(.9):6.2f}°       {errs[-1]:6.2f}°       {100*right:.0f}%")
-    ok &= q(.5) <= 0.55 and q(.9) <= 2 and errs[-1] <= 6 and right >= 0.9
-print("\nALL PASS: half within about ½°, nine in ten within 2°, every one within 6°, R marks right 9 in 10" if ok else "\nFAILED")
+    if n in OUTER: ok &= errs[-1] <= OUTER_MAX and right >= 0.9; worst_outer = max(worst_outer, errs[-1])
+    else: ok &= q(.5) <= 0.55 and q(.9) <= 2 and errs[-1] <= 6 and right >= 0.9
+print(f"\nALL PASS: half within about ½°, nine in ten within 2°, every one within 6°, R marks right 9 in 10; the invisible planets every one within {worst_outer:.2f}°" if ok else "\nFAILED")
 sys.exit(0 if ok else 1)

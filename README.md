@@ -27,7 +27,7 @@ Three steps, from the bare sky to the full instrument. Start wherever suits you.
 | | [Your own clock ring](https://konchokchoepel.github.io/heliomeridial/) | Enter your longitude and time zone and print an equator ring that reads your own clock |
 | | [`3d/`](3d/) | **The printed instrument**: six 3D-printable parts (STL and 3MF) that carry the paper scales, with a 23.44° hub, axle bearings and a stand. Assembly guide inside |
 | **Cast a chart** | [`print/Heliomeridial_Chart.pdf`](print/Heliomeridial_Chart.pdf) | **Heliomeridial Chart: casting a chart by hand.** Seven steps from the moment to the wheel, through the 36 Calendars, the Bridge, the Moon tables and the Heliomeridial; whole-sign houses, or equal from the AC or the MC; worked through for one birth, with the Moon tables (about 1° from her true place) and a blank wheel |
-| **With the 36 Calendars** | [`print/Heliomeridial_Bridge.pdf`](print/Heliomeridial_Bridge.pdf) | **Heliomeridial Bridge: from the calendars to the sky.** One sheet that turns each planet's heliocentric degree from its calendar into its degree as seen from Earth, in whole numbers, with its retrograde stretches marked |
+| **With the 36 Calendars** | [`print/Heliomeridial_Bridge.pdf`](print/Heliomeridial_Bridge.pdf) | **Heliomeridial Bridge: from the calendars to the sky.** One sheet that turns each planet's heliocentric degree from its calendar into its degree as seen from Earth, in whole numbers, with its retrograde stretches marked; overleaf, Uranus, Neptune and Pluto for the 36 Calendars' optional Invisible Planet Pack |
 
 Print at 100% (each sheet carries a 100 mm check bar). The digital files are free, always.
 
@@ -68,9 +68,9 @@ The original idea, stripped bare: a level disc and a gnomon a fifth of its diame
 
 `verify/check_survivor.py` sets a Sun and a sky over the Survivor's disc and checks every printed scale and table against what the light spot, the shadow and the thread actually do: altitude rings, pole point, equinox line, hour lines and their hand construction, rising bearings, rising times in both hemispheres, and the year's day counts.
 
-`verify/check_bridge.py` follows the Bridge sheet's four steps with true heliocentric degrees from an independent planetary theory, every five days from 1900 to 2100: half of all readings land within about ½° of the planet's geocentric degree, nine in ten within 2°, every one within 6°.
+`verify/check_bridge.py` follows the Bridge sheet's four steps with true heliocentric degrees from an independent planetary theory, every five days from 1900 to 2100: half of all readings land within about ½° of the planet's geocentric degree, nine in ten within 2°, every one within 6°. Overleaf, Uranus, Neptune and Pluto: half within 0.2°, every one within ¾°.
 
-`verify/check_chart.py` follows the Moon tables at random moments over two centuries: half of all readings within 0.8° of her true place, nine in ten within 1.6°, every one within 3° (by the 12°-a-day count alone: half within 4°, the worst 16°); and it checks the worked chart, read off the 36 Calendars' own sheets for that moment: every body in its true sign, within 5° of the ephemeris.
+`verify/check_chart.py` follows the Moon tables, by their own New Moon and perigee counts, at random moments over two centuries in every time zone: half of all readings within 0.8° of her true place, nine in ten within 1.7°, the worst 3.1° (by 12° a day from the New Moon alone: half within 4°, the worst 10½°); and it checks the worked chart, read off the 36 Calendars' own sheets for that moment, each degree the share of its month gone, (day − 1) ÷ days in the month × 30: every body in its true sign, within 4° of the ephemeris.
 
 `verify/check_3d.py` assembles the 3D parts at every latitude and through a full turn of the disc and confirms that nothing touches.
 
