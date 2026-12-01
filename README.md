@@ -14,6 +14,19 @@ It is the companion to [The 36 Calendar Analog Ephemeris](https://github.com/Kon
 
 ![The printable parts](docs/img/parts.png)
 
+## Start here
+
+One step a week, each in use before the next.
+
+1. **See it.** Open the [calibration page](https://konchokchoepel.github.io/analog-mean-ephemeris/calendars.html), enter your time zone and your birth: all 36 cycles today, and your natal date on each.
+2. **Keep one day.** Print the Sun and Moon–Sun sheets, pages 4 and 8 of the [A4 home set](https://github.com/KonchokChoepel/analog-mean-ephemeris/blob/main/36_Calendars_A4_BW.pdf). At 18:00 cross off a box; read the Sun’s degree, (day − 1) ÷ days in the month × 30, and the Moon’s phase.
+3. **Write first.** Start the [journal](https://github.com/KonchokChoepel/analog-mean-ephemeris/blob/main/The_36_Calendar_Analog_Ephemeris_A4_Journal_BW.pdf): the event first, then the two sheets’ dates.
+4. **All 36.** The whole [A4 home set](https://github.com/KonchokChoepel/analog-mean-ephemeris/blob/main/36_Calendars_A4_BW.pdf), set from its calibration guide: about a minute a day.
+5. **Find the sky.** [Heliomeridial Survivor](https://github.com/KonchokChoepel/heliomeridial/blob/main/print/Heliomeridial_Survivor.pdf), then [Lite](https://github.com/KonchokChoepel/heliomeridial/blob/main/print/Heliomeridial_Lite.pdf): the Sun’s place, the time, the Ascendant.
+6. **Planets from Earth.** The [Bridge](https://github.com/KonchokChoepel/heliomeridial/blob/main/print/Heliomeridial_Bridge.pdf): each calendar degree to the sky.
+7. **Cast a chart.** The [Chart](https://github.com/KonchokChoepel/heliomeridial/blob/main/print/Heliomeridial_Chart.pdf): seven steps from the moment to the wheel, with the Moon tables.
+8. **Go deeper.** The [A3 pack](https://github.com/KonchokChoepel/analog-mean-ephemeris/blob/main/The_36_Calendar_Analog_Ephemeris.pdf) for the method and its history, the [Empirical Edition](https://github.com/KonchokChoepel/analog-mean-ephemeris/blob/main/empirical) for blind research, the [Invisible Planet Pack](https://github.com/KonchokChoepel/analog-mean-ephemeris/blob/main/invisible) beyond Saturn.
+
 ## Download
 
 Three steps, from the bare sky to the full instrument. Start wherever suits you.
@@ -27,7 +40,7 @@ Three steps, from the bare sky to the full instrument. Start wherever suits you.
 | | [Your own clock ring](https://konchokchoepel.github.io/heliomeridial/) | Enter your longitude and time zone and print an equator ring that reads your own clock |
 | | [`3d/`](3d/) | **The printed instrument**: six 3D-printable parts (STL and 3MF) that carry the paper scales, with a 23.44° hub, axle bearings and a stand. Assembly guide inside |
 | **Cast a chart** | [`print/Heliomeridial_Chart.pdf`](print/Heliomeridial_Chart.pdf) | **Heliomeridial Chart: casting a chart by hand.** Seven steps from the moment to the wheel, through the 36 Calendars, the Bridge, the Moon tables and the Heliomeridial; whole-sign houses, or equal from the AC or the MC; worked through for one birth, with the Moon tables (about 1° from her true place) and a blank wheel |
-| **With the 36 Calendars** | [`print/Heliomeridial_Bridge.pdf`](print/Heliomeridial_Bridge.pdf) | **Heliomeridial Bridge: from the calendars to the sky.** One sheet that turns each planet's heliocentric degree from its calendar into its degree as seen from Earth, in whole numbers, with its retrograde stretches marked; overleaf, Uranus, Neptune and Pluto for the 36 Calendars' optional Invisible Planet Pack |
+| **With the 36 Calendars** | [`print/Heliomeridial_Bridge.pdf`](print/Heliomeridial_Bridge.pdf) | **Heliomeridial Bridge: from the calendars to the sky.** One sheet that turns each planet's heliocentric degree from its calendar into its degree as seen from Earth, in whole numbers, with its retrograde stretches marked; overleaf, one table by distance for everything beyond Saturn: Uranus, Neptune, Pluto and the six centaurs of the 36 Calendars' optional Invisible Planet Pack |
 
 Print at 100% (each sheet carries a 100 mm check bar). The digital files are free, always.
 
@@ -68,7 +81,7 @@ The original idea, stripped bare: a level disc and a gnomon a fifth of its diame
 
 `verify/check_survivor.py` sets a Sun and a sky over the Survivor's disc and checks every printed scale and table against what the light spot, the shadow and the thread actually do: altitude rings, pole point, equinox line, hour lines and their hand construction, rising bearings, rising times in both hemispheres, and the year's day counts.
 
-`verify/check_bridge.py` follows the Bridge sheet's four steps with true heliocentric degrees from an independent planetary theory, every five days from 1900 to 2100: half of all readings land within about ½° of the planet's geocentric degree, nine in ten within 2°, every one within 6°. Overleaf, Uranus, Neptune and Pluto: half within 0.2°, every one within ¾°.
+`verify/check_bridge.py` follows the Bridge sheet's four steps with true heliocentric degrees from an independent planetary theory, every five days from 1900 to 2100: half of all readings land within about ½° of the planet's geocentric degree, nine in ten within 2°, every one within 6°. Overleaf, beyond Saturn, by one table of distances: Uranus, Neptune, Pluto and the six centaurs (Chiron and Pholus from the Swiss Ephemeris when its data files are on `SE_EPHE_PATH`, the others from their JPL orbits), every five days from 1950 to 2100: half within ¼°, nine in ten within ⅔°, every one within 1¾°.
 
 `verify/check_chart.py` follows the Moon tables, by their own New Moon and perigee counts, at random moments over two centuries in every time zone: half of all readings within 0.8° of her true place, nine in ten within 1.7°, the worst 3.1° (by 12° a day from the New Moon alone: half within 4°, the worst 10½°); and it checks the worked chart, read off the 36 Calendars' own sheets for that moment, each degree the share of its month gone, (day − 1) ÷ days in the month × 30: every body in its true sign, within 4° of the ephemeris.
 
