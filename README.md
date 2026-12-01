@@ -21,6 +21,7 @@ It is the companion to [The 36 Calendar Analog Ephemeris](https://github.com/Kon
 | [`print/Heliomeridial_Lite.pdf`](print/Heliomeridial_Lite.pdf) | **Heliomeridial Lite: the sky on one sheet.** Every part on one A4 page, instructions overleaf; a skewer and a jar. Reads the Ascendant and MC from the clock, and the time from the Sun, anywhere |
 | [`print/Heliomeridial_Universal.pdf`](print/Heliomeridial_Universal.pdf) | **The instrument, for anywhere** (7 A4 pages): build guide, the six readings, worked examples, then the horizon ring, meridian ring with droplet gauge and ankh sight, equator ring and disc, each face front and back. Its hours read local mean time |
 | [`print/Heliomeridial_Cape_Town.pdf`](print/Heliomeridial_Cape_Town.pdf) | The same, with the equator ring reading South African clock time (SAST) at Cape Town |
+| [`print/Heliomeridial_Survivor.pdf`](print/Heliomeridial_Survivor.pdf) | **Heliomeridial Survivor: the sky writes its own dial.** A level disc and an ankh gnomon one fifth of its diameter tall: one sheet, no moving parts, the same at every latitude. The Sun's spot and the stars draw the meridian, latitude, date, zodiac, hours, Ascendant and MC; overleaf, the method and the almanac for drawing it full size on the ground with a stick, a cord and pebbles |
 | [`3d/`](3d/) | **The printed instrument**: six 3D-printable parts (STL and 3MF) that carry the paper scales, with a 23.44° hub, axle bearings and a stand. Assembly guide inside |
 | [Your own clock ring](https://konchokchoepel.github.io/heliomeridial/) | Enter your longitude and time zone and print an equator ring that reads your own clock |
 
@@ -51,9 +52,17 @@ Print at 100% (each sheet carries a 100 mm check bar). The digital files are fre
 
 The mechanism printed, the scales in paper: see [`3d/`](3d/README.md).
 
+## Survivor
+
+![Heliomeridial Survivor](docs/img/survivor.png)
+
+The original idea, stripped bare: a level disc and a gnomon a fifth of its diameter tall, with nothing printed that depends on place. Altitude rings and rim bearings read the same everywhere; the Sun's spot and the stars draw the rest. Glue the sheet to card and stand the ankh at its centre, or scale it up and lay it out on the ground: every number holds at any size.
+
 ## The proof
 
 `verify/simulate.py` models the assembled instrument as vectors, sets it exactly as the printed instructions say, and compares what the disc shows with the standard chart formulas for Cape Town, London, New York and Quito. They agree to within 0.01°, and the disc is edge-on to the Sun in every case. Above the polar circles the ecliptic can cross the eastern horizon while descending; there the instrument shows the true eastern crossing, which is where chart conventions differ.
+
+`verify/check_survivor.py` sets a Sun and a sky over the Survivor's disc and checks every printed scale and table against what the light spot, the shadow and the thread actually do: altitude rings, pole point, equinox line, hour lines and their hand construction, rising bearings, rising times in both hemispheres, and the year's day counts.
 
 `verify/check_3d.py` assembles the 3D parts at every latitude and through a full turn of the disc and confirms that nothing touches.
 
@@ -70,9 +79,11 @@ python3 heliomeridial.py --lite --out ../print/Heliomeridial_Lite.pdf
 python3 heliomeridial.py --out ../print/Heliomeridial_Universal.pdf
 python3 heliomeridial.py --place "Cape Town" --lon 18.42 --zone-meridian 30 --zone SAST \
         --out ../print/Heliomeridial_Cape_Town.pdf
+python3 heliomeridial_survivor.py --out ../print/Heliomeridial_Survivor.pdf
 python3 heliomeridial_3d.py --out ../3d  # the 3D parts
 python3 ../verify/simulate.py            # the proof
 python3 ../verify/check_3d.py            # the 3D fit
+python3 ../verify/check_survivor.py      # the Survivor's scales and tables
 ```
 
 ## Licence
