@@ -16,14 +16,18 @@ It is the companion to [The 36 Calendar Analog Ephemeris](https://github.com/Kon
 
 ## Download
 
-| File | What it is |
-|---|---|
-| [`print/Heliomeridial_Lite.pdf`](print/Heliomeridial_Lite.pdf) | **Heliomeridial Lite: the sky on one sheet.** Every part on one A4 page, instructions overleaf; a skewer and a jar. Reads the Ascendant and MC from the clock, and the time from the Sun, anywhere |
-| [`print/Heliomeridial_Universal.pdf`](print/Heliomeridial_Universal.pdf) | **The instrument, for anywhere** (7 A4 pages): build guide, the six readings, worked examples, then the horizon ring, meridian ring with droplet gauge and ankh sight, equator ring and disc, each face front and back. Its hours read local mean time |
-| [`print/Heliomeridial_Cape_Town.pdf`](print/Heliomeridial_Cape_Town.pdf) | The same, with the equator ring reading South African clock time (SAST) at Cape Town |
-| [`print/Heliomeridial_Survivor.pdf`](print/Heliomeridial_Survivor.pdf) | **Heliomeridial Survivor: the sky writes its own dial.** A level disc and an ankh gnomon one fifth of its diameter tall: one sheet, no moving parts, the same at every latitude. The Sun's spot and the stars draw the meridian, latitude, date, zodiac, hours, Ascendant and MC; overleaf, the method and the almanac for drawing it full size on the ground with a stick, a cord and pebbles |
-| [`3d/`](3d/) | **The printed instrument**: six 3D-printable parts (STL and 3MF) that carry the paper scales, with a 23.44° hub, axle bearings and a stand. Assembly guide inside |
-| [Your own clock ring](https://konchokchoepel.github.io/heliomeridial/) | Enter your longitude and time zone and print an equator ring that reads your own clock |
+Three steps, from the bare sky to the full instrument. Start wherever suits you.
+
+| Step | File | What it is |
+|---|---|---|
+| **1. Learn the sky** | [`print/Heliomeridial_Survivor.pdf`](print/Heliomeridial_Survivor.pdf) | **Heliomeridial Survivor: the sky writes its own dial.** A level disc and an ankh gnomon one fifth of its diameter tall: one sheet, no moving parts, the same at every latitude. The Sun's spot and the stars draw the meridian, latitude, date, zodiac, hours, Ascendant and MC; overleaf, the method and the almanac for drawing it full size on the ground with a stick, a cord and pebbles |
+| **2. Read the chart** | [`print/Heliomeridial_Lite.pdf`](print/Heliomeridial_Lite.pdf) | **Heliomeridial Lite: the sky on one sheet.** Every part on one A4 page, instructions overleaf; a skewer and a jar. Reads the Ascendant and MC from the clock, and the time from the Sun, anywhere |
+| **3. Build the instrument** | [`print/Heliomeridial_Universal.pdf`](print/Heliomeridial_Universal.pdf) | **The instrument, for anywhere** (7 A4 pages): build guide, the six readings, worked examples, then the horizon ring, meridian ring with droplet gauge and ankh sight, equator ring and disc, each face front and back. Its hours read local mean time |
+| | [`print/Heliomeridial_Cape_Town.pdf`](print/Heliomeridial_Cape_Town.pdf) | The same, with the equator ring reading South African clock time (SAST) at Cape Town |
+| | [Your own clock ring](https://konchokchoepel.github.io/heliomeridial/) | Enter your longitude and time zone and print an equator ring that reads your own clock |
+| | [`3d/`](3d/) | **The printed instrument**: six 3D-printable parts (STL and 3MF) that carry the paper scales, with a 23.44° hub, axle bearings and a stand. Assembly guide inside |
+| **Cast a chart** | [`print/Heliomeridial_Chart.pdf`](print/Heliomeridial_Chart.pdf) | **Heliomeridial Chart: casting a chart by hand.** Seven steps from the moment to the wheel, through the 36 Calendars, the Bridge, the Moon tables and the Heliomeridial; whole-sign houses, or equal from the AC or the MC; worked through for one birth, with the Moon tables (about 1° from her true place) and a blank wheel |
+| **With the 36 Calendars** | [`print/Heliomeridial_Bridge.pdf`](print/Heliomeridial_Bridge.pdf) | **Heliomeridial Bridge: from the calendars to the sky.** One sheet that turns each planet's heliocentric degree from its calendar into its degree as seen from Earth, in whole numbers, with its retrograde stretches marked |
 
 Print at 100% (each sheet carries a 100 mm check bar). The digital files are free, always.
 
@@ -35,7 +39,7 @@ Print at 100% (each sheet carries a 100 mm check bar). The digital files are fre
 | B | **The time**, from the Sun | Turn the disc edge-on to the Sun; today's date mark points at the clock time |
 | C | **True north**, from the Sun and the clock | Set as in A; turn the whole instrument until the disc stands edge-on |
 | D | **Your latitude**, from the Sun | Set as in A with north true; slide the meridian ring until the disc stands edge-on |
-| E | **Any body**, from the 36 Calendars | Declination on the meridian ring; rising, culminating and setting times; rising direction by the thread; the heliocentric Earth opposite the Sun |
+| E | **Any body**, from the 36 Calendars | Planets through the Bridge sheet, from the Sun to the Earth's view; then declination on the meridian ring, rising, culminating and setting times, rising direction by the thread; the heliocentric Earth opposite the Sun |
 | F | **The pole**, at night | Sight along the axis through the ankh loop |
 
 ## How it works, in brief
@@ -64,6 +68,10 @@ The original idea, stripped bare: a level disc and a gnomon a fifth of its diame
 
 `verify/check_survivor.py` sets a Sun and a sky over the Survivor's disc and checks every printed scale and table against what the light spot, the shadow and the thread actually do: altitude rings, pole point, equinox line, hour lines and their hand construction, rising bearings, rising times in both hemispheres, and the year's day counts.
 
+`verify/check_bridge.py` follows the Bridge sheet's four steps with true heliocentric degrees from an independent planetary theory, every five days from 1900 to 2100: half of all readings land within about ½° of the planet's geocentric degree, nine in ten within 2°, every one within 6°.
+
+`verify/check_chart.py` follows the Moon tables at random moments over two centuries: half of all readings within 0.8° of her true place, nine in ten within 1.6°, every one within 3° (by the 12°-a-day count alone: half within 4°, the worst 16°); and it checks the worked chart, read off the 36 Calendars' own sheets for that moment: every body in its true sign, within 5° of the ephemeris.
+
 `verify/check_3d.py` assembles the 3D parts at every latitude and through a full turn of the disc and confirms that nothing touches.
 
 A card build lands within a few degrees (Lite, at 55% scale, a little wider); wood or brass, closer. Builders' readings are welcome as issues.
@@ -80,10 +88,14 @@ python3 heliomeridial.py --out ../print/Heliomeridial_Universal.pdf
 python3 heliomeridial.py --place "Cape Town" --lon 18.42 --zone-meridian 30 --zone SAST \
         --out ../print/Heliomeridial_Cape_Town.pdf
 python3 heliomeridial_survivor.py --out ../print/Heliomeridial_Survivor.pdf
+python3 heliomeridial_bridge.py --out ../print/Heliomeridial_Bridge.pdf
+python3 heliomeridial_chart.py --out ../print/Heliomeridial_Chart.pdf
 python3 heliomeridial_3d.py --out ../3d  # the 3D parts
 python3 ../verify/simulate.py            # the proof
 python3 ../verify/check_3d.py            # the 3D fit
 python3 ../verify/check_survivor.py      # the Survivor's scales and tables
+python3 ../verify/check_bridge.py        # the Bridge against a planetary ephemeris (pip install ephem)
+python3 ../verify/check_chart.py         # the Moon tables and the worked chart
 ```
 
 ## Licence
