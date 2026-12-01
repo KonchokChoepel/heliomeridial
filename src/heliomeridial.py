@@ -118,15 +118,21 @@ def meridian(ax, cx, cy):
             hemi = "N" if (th < 90 or th > 270) else "S"
             lab(ax, cx, cy, ri+3.4, th, f"{dec}{hemi}", 4.2, c=ACC)
     for th, s in ((0, "N"), (180, "S")):
-        x, y = P(cx, cy, rh, th)
-        ax.add_patch(Circle((x, y), 1.2, fill=False, lw=0.5, ec=ACC)); cross(ax, x, y, 2)
-        lab(ax, cx, cy, rh-6.5, th, f"{s} POLE", 6.5, c=ACC, w="bold")
+        # straw slot: the axle lies in this ring's plane, so it runs along the ring's width
+        w = 3.0
+        sgnp = 1 if th == 0 else -1
+        x0 = cx - w; x1 = cx + w
+        y0 = cy + sgnp*ri; y1 = cy + sgnp*74
+        ax.plot([x0, x0, x1, x1], [y0, y1, y1, y0], lw=0.6, color=ACC, ls=(0, (1.5, 1)))
+        ax.plot([cx, cx], [y0, cy + sgnp*(ro+3)], lw=0.4, color=ACC)
+        lab(ax, cx, cy, ri-4.5, th, f"{s} POLE", 6.5, c=ACC, w="bold")
+        lab(ax, cx, cy, ro+2.2, th, "straw slot", 4.5, c=ACC)
     for th in (90, 270):
         tick(ax, cx, cy, ri, ro, th, lw=0.9, c=ACC); lab(ax, cx, cy, ri-3.2, th, "EQ", 6, c=ACC, w="bold")
     T(ax, cx, cy+16, "MERIDIAN RING", ha="center", fontsize=10, fontweight="bold", family=FONT)
     T(ax, cx, cy+8, "black (outer) = degrees from the nearer pole.\nred (inner) = declination, from EQ.\nSet your latitude: the horizon ring's top face\nreads your latitude beside the pole you raise\n(S pole for the Southern Hemisphere,\nN pole for the Northern).",
             ha="center", va="top", fontsize=6.3, family=FONT, linespacing=1.4)
-    T(ax, cx, cy-22, "pierce the two pole marks for the skewer.\nread the MC where the disc's rim crosses\nthis ring's plane on the equator ring's ▲ side.",
+    T(ax, cx, cy-22, "cut the two straw slots (dashed) at the poles.\nread the MC where the disc's rim crosses\nthis ring's plane on the equator ring's ▲ side.",
             ha="center", va="top", fontsize=6.3, family=FONT, color=ACC, linespacing=1.4)
 
 # ---------- 3. Equator ring (two faces) ----------
@@ -257,15 +263,18 @@ def build(out):
             ("Build: inside out", [
                 "1  Glue prints onto card; cut out. Glue the disc faces back to back (♈ on ♈) and the",
                 "   equator faces back to back (▲ on ▲).",
-                "2  Pierce the disc centre and the meridian ring's two pole marks.",
+                "2  Pierce the disc centre. Cut the meridian ring's two dashed straw slots and glue a",
+                "   12 mm piece of drinking straw into each, lying in the ring's plane along the pole line.",
                 "3  Skewer through the disc. Using the droplet gauge, fix the disc at 66.56° to the",
                 "   skewer: red line toward ♋ leans to the N-pole end, NORTH face toward the N pole.",
                 "4  Tie the thread round the skewer beside the disc centre.",
-                "5  Thread the skewer through the meridian ring's pole holes, disc at the exact centre,",
+                "5  Thread the skewer through the two straws, disc at the exact centre,",
                 "   turning with the skewer. Tape the ankh sight on the end you will raise.",
                 "6  Tape the equator ring inside the meridian ring at right angles: ▲ and its opposite",
                 "   on the two EQ marks, NORTH face toward the N pole.",
-                "7  Rest the horizon ring on the bowl, the meridian ring hanging in its N and S notches.",
+                "7  Rest the horizon ring on the bowl, the meridian ring standing in its N and S notches;",
+                "   prop its lowest point on folded card so it sits snug. (Within 10° of the equator,",
+                "   widen the notches so the straws can pass.)",
             ]),
             ("Set Up: once per place", [
                 "Slide the meridian ring until the horizon's top face reads your latitude (black scale)",
@@ -352,14 +361,15 @@ def build_lite(out):
             ("Build: six steps", [
                 "1  Glue the sheet onto card and cut out. Glue the two discs back to back (♈ on ♈),",
                 "   and the two equator rings back to back (▲ on ▲).",
-                "2  Pierce the disc centre and the meridian ring's two pole marks.",
+                "2  Pierce the disc centre. Cut the meridian ring's dashed slots as wide as a straw;",
+                "   glue a short piece of straw into each, in the ring's plane along the pole line.",
                 "3  Skewer through the disc. With the droplet gauge, fix the disc at 66.56° to the",
                 "   skewer: the red line toward ♋ leans to the N-pole end; NORTH face toward the N pole.",
-                "4  Run the skewer through the meridian ring's pole holes, disc at the exact centre.",
+                "4  Run the skewer through the two straws, disc at the exact centre.",
                 "5  Tape the equator ring at right angles inside the meridian ring: ▲ and its opposite",
                 "   on the two EQ marks, NORTH face toward the N pole.",
                 "6  Rest the horizon ring on the jar, the meridian ring hanging in its N and S notches",
-                "   (widen the notches to fit your card).",
+                "   (widen the notches to fit your card); prop its lowest point on folded card.",
             ]),
             ("Set Up: once per place", [
                 "Slide the meridian ring until the horizon's top face reads your latitude (black scale)",

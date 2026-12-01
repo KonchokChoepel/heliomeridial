@@ -21,6 +21,7 @@ It is the companion to [The 36 Calendar Analog Ephemeris](https://github.com/Kon
 | [`print/Heliomeridial_Lite.pdf`](print/Heliomeridial_Lite.pdf) | **Heliomeridial Lite: the sky on one sheet.** Every part on one A4 page, instructions overleaf; a skewer and a jar. Reads the Ascendant and MC from the clock, and the time from the Sun, anywhere |
 | [`print/Heliomeridial_Universal.pdf`](print/Heliomeridial_Universal.pdf) | **The instrument, for anywhere** (7 A4 pages): build guide, the six readings, worked examples, then the horizon ring, meridian ring with droplet gauge and ankh sight, equator ring and disc, each face front and back. Its hours read local mean time |
 | [`print/Heliomeridial_Cape_Town.pdf`](print/Heliomeridial_Cape_Town.pdf) | The same, with the equator ring reading South African clock time (SAST) at Cape Town |
+| [`3d/`](3d/) | **The printed instrument**: six 3D-printable parts (STL and 3MF) that carry the paper scales, with a 23.44° hub, axle bearings and a stand. Assembly guide inside |
 | [Your own clock ring](https://konchokchoepel.github.io/heliomeridial/) | Enter your longitude and time zone and print an equator ring that reads your own clock |
 
 Print at 100% (each sheet carries a 100 mm check bar). The digital files are free, always.
@@ -44,9 +45,17 @@ Print at 100% (each sheet carries a 100 mm check bar). The digital files are fre
 - **Edge-on to the Sun.** The Sun always lies in the ecliptic, so the disc is edge-on to it when, and only when, it is set right. The Sun sets the instrument by itself.
 - **Both hemispheres, one instrument.** Raise the south pole in the south and the north pole in the north; nothing is relabelled.
 
+## In 3D
+
+![The printed instrument](docs/img/3d_assembly.png)
+
+The mechanism printed, the scales in paper: see [`3d/`](3d/README.md).
+
 ## The proof
 
 `verify/simulate.py` models the assembled instrument as vectors, sets it exactly as the printed instructions say, and compares what the disc shows with the standard chart formulas for Cape Town, London, New York and Quito. They agree to within 0.01°, and the disc is edge-on to the Sun in every case. Above the polar circles the ecliptic can cross the eastern horizon while descending; there the instrument shows the true eastern crossing, which is where chart conventions differ.
+
+`verify/check_3d.py` assembles the 3D parts at every latitude and through a full turn of the disc and confirms that nothing touches.
 
 A card build lands within a few degrees (Lite, at 55% scale, a little wider); wood or brass, closer. Builders' readings are welcome as issues.
 
@@ -55,13 +64,15 @@ A card build lands within a few degrees (Lite, at 55% scale, a little wider); wo
 Every page comes from one script, and nothing is edited by hand.
 
 ```bash
-pip install -r requirements.txt          # matplotlib, and the DejaVu fonts
+pip install -r requirements.txt          # matplotlib, manifold3d, trimesh, and the DejaVu fonts
 cd src
 python3 heliomeridial.py --lite --out ../print/Heliomeridial_Lite.pdf
 python3 heliomeridial.py --out ../print/Heliomeridial_Universal.pdf
 python3 heliomeridial.py --place "Cape Town" --lon 18.42 --zone-meridian 30 --zone SAST \
         --out ../print/Heliomeridial_Cape_Town.pdf
+python3 heliomeridial_3d.py --out ../3d  # the 3D parts
 python3 ../verify/simulate.py            # the proof
+python3 ../verify/check_3d.py            # the 3D fit
 ```
 
 ## Licence
