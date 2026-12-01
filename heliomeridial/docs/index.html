@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heliomeridial: Calendar Compass Clock</title>
+<style>
+  :root { --ink:#111; --acc:#800000; --paper:#fbf8f1; }
+  body { margin:0; font-family: Georgia, "DejaVu Serif", serif; color:var(--ink); background:var(--paper); }
+  main { max-width: 760px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 1.7rem; margin: 0 0 4px; }
+  h2 { font-size: 1.15rem; color: var(--acc); margin: 28px 0 8px; }
+  p, li { line-height: 1.55; }
+  .by { margin: 0 0 18px; color:#444; }
+  a { color: var(--acc); }
+  form { display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px; margin: 12px 0; }
+  label { font-size: .85rem; display:flex; flex-direction:column; gap:4px; }
+  input { font: inherit; padding: 6px 8px; border:1px solid #aaa; border-radius:4px; background:#fff; }
+  button { font: inherit; padding: 8px 14px; border: 1px solid var(--acc); background: var(--acc); color:#fff; border-radius:4px; cursor:pointer; }
+  .note { font-size:.85rem; color:#555; }
+  #sheet { width:100%; height:auto; background:#fff; border:1px solid #ddd; margin-top: 12px; }
+  @media (max-width:560px){ form { grid-template-columns: 1fr; } }
+  @page { size: A4; margin: 0; }
+  @media print {
+    html, body { background:#fff; margin:0; height:297mm; overflow:hidden; }
+    main > *:not(#sheet) { display:none !important; }
+    main { padding:0; max-width:none; }
+    #sheet { display:block; width:210mm; height:297mm; border:none; margin:0; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Heliomeridial: Calendar Compass Clock</h1>
+  <p class="by">By Aidan John Walsh · <em>In memory of Rod Suskin, astrologer and sangoma, my teacher.</em></p>
+
+  <p>A battery-free model of the sky that you print, cut and build. The disc at its centre is the ecliptic, the Sun's own plane: set right, it stands edge-on to the Sun. From the clock, the Sun or a calendar date it gives the others, with the Ascendant, the MC and the declination of any degree. It is the companion to <a href="https://konchokchoepel.github.io/analog-mean-ephemeris">The 36 Calendar Analog Ephemeris</a>.</p>
+
+  <h2>Download: the instrument</h2>
+  <ul>
+    <li><a href="https://github.com/KonchokChoepel/heliomeridial/raw/main/print/Heliomeridial_Lite.pdf">Heliomeridial Lite: the sky on one sheet</a> (every part on one A4 page, instructions overleaf)</li>
+    <li><a href="https://github.com/KonchokChoepel/heliomeridial/raw/main/print/Heliomeridial_Universal.pdf">Heliomeridial, for anywhere</a> (7 A4 pages; hours in local mean time)</li>
+    <li><a href="https://github.com/KonchokChoepel/heliomeridial/raw/main/print/Heliomeridial_Cape_Town.pdf">Cape Town edition</a> (hours in SAST)</li>
+    <li><a href="https://github.com/KonchokChoepel/heliomeridial">Source, proof and licence</a></li>
+  </ul>
+
+  <h2>Your Clock Ring: for your own place</h2>
+  <p>The equator ring is the only part that depends on where you live. Enter your place and print this sheet at 100% in place of page 6; its hours then read your own clock.</p>
+  <form id="f" onsubmit="return false">
+    <label>Place<input id="place" value="Cape Town"></label>
+    <label>Longitude (° east +, west −)<input id="lon" type="number" step="0.01" value="18.42"></label>
+    <label>Time zone (hours from UTC)<input id="utc" type="number" step="0.25" value="2"></label>
+  </form>
+  <button onclick="window.print()">Print this ring</button>
+  <p class="note">Leave daylight saving out: in summer time, take one hour off the clock before reading.</p>
+  <svg id="sheet" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297"></svg>
+</main>
+<script>
+/* Heliomeridial clock ring. Code GPL-3.0, content CC BY-SA 4.0, Aidan John Walsh. */
+const INK = "#111", ACC = "#800000", NS = "http://www.w3.org/2000/svg";
+const svg = document.getElementById("sheet");
+function el(tag, attrs, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  svg.appendChild(e); return e;
+}
+function P(cx, cy, r, th) { const t = th * Math.PI / 180; return [cx + r * Math.sin(t), cy - r * Math.cos(t)]; }
+function tick(cx, cy, r0, r1, th, w, c) {
+  const a = P(cx, cy, r0, th), b = P(cx, cy, r1, th);
+  el("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: c || INK, "stroke-width": w });
+}
+function lab(cx, cy, r, th, s, fs, c, bold) {
+  const p = P(cx, cy, r, th);
+  el("text", { x: p[0], y: p[1], "font-size": fs, fill: c || INK, "font-family": "DejaVu Sans, Arial, sans-serif",
+    "font-weight": bold ? "bold" : "normal", "text-anchor": "middle", "dominant-baseline": "central",
+    transform: `rotate(${th} ${p[0]} ${p[1]})` }, s);
+}
+function text(x, y, s, fs, c, bold) {
+  el("text", { x, y, "font-size": fs, fill: c || INK, "font-family": "DejaVu Sans, Arial, sans-serif",
+    "font-weight": bold ? "bold" : "normal", "text-anchor": "middle" }, s);
+}
+function ring(cx, cy, face, off, place, zone) {
+  const ro = 63, ri = 51, sgn = face === "N" ? 1 : -1;   // north face: hours run clockwise
+  el("circle", { cx, cy, r: ro, fill: "none", stroke: INK, "stroke-width": 0.3 });
+  el("circle", { cx, cy, r: ri, fill: "none", stroke: INK, "stroke-width": 0.3 });
+  for (let m = 0; m < 1440; m += 10) {
+    const th = sgn * ((m / 60 - 12) * 15 + off);
+    const L = m % 30 ? 1.4 : (m % 60 ? 2.4 : 3.6);
+    tick(cx, cy, ro - L, ro, th, m % 60 ? 0.1 : 0.2);
+  }
+  for (let h = 0; h < 24; h++) {
+    const th = sgn * ((h - 12) * 15 + off);
+    lab(cx, cy, ro - 7, th, String(h), h % 6 ? 2.5 : 3.2, (h === 0 || h === 12) ? ACC : INK, h % 6 === 0);
+    const thl = sgn * (h - 12) * 15;
+    tick(cx, cy, ri, ri + 1.2, thl, 0.12, "#777");
+    lab(cx, cy, ri + 2.8, thl, String(h), 1.4, "#777");
+  }
+  lab(cx, cy, ri + 5.6, 0, "▲ up", 1.5, ACC);
+  text(cx, cy - 6, "EQUATOR RING", 3.5, INK, true);
+  text(cx, cy, `${face === "N" ? "NORTH" : "SOUTH"} FACE · faces the ${face} pole`, 2.2);
+  text(cx, cy + 4, `bold: ${zone} clock (${place})`, 2.2);
+  text(cx, cy + 8, "grey: local mean time", 2.2, "#777");
+  text(cx, cy + 15, "glue faces back to back, ▲ on ▲; tape ▲ and its", 2);
+  text(cx, cy + 18, "opposite to the meridian ring's EQ marks, ▲ above", 2);
+}
+function draw() {
+  svg.innerHTML = "";
+  el("rect", { x: 0, y: 0, width: 210, height: 297, fill: "#fff" });
+  const place = document.getElementById("place").value || "your place";
+  const lon = parseFloat(document.getElementById("lon").value) || 0;
+  const utc = parseFloat(document.getElementById("utc").value) || 0;
+  const off = lon - 15 * utc;
+  const zone = "UTC" + (utc >= 0 ? "+" : "−") + Math.abs(utc);
+  ring(105, 79, "N", off, place, zone);
+  ring(105, 215, "S", off, place, zone);
+  el("line", { x1: 55, y1: 284, x2: 155, y2: 284, stroke: INK, "stroke-width": 0.3 });
+  for (let k = 0; k <= 100; k += 10) el("line", { x1: 55 + k, y1: 284, x2: 55 + k, y2: 284 - (k % 50 ? 2 : 3.5), stroke: INK, "stroke-width": 0.2 });
+  text(105, 288, "check: this bar must measure 100 mm (print at 100%, no scaling)", 2);
+  text(105, 293, "Heliomeridial: Calendar Compass Clock · Aidan John Walsh · github.com/KonchokChoepel · CC BY-SA 4.0", 1.8, "#555");
+}
+document.getElementById("f").addEventListener("input", draw);
+draw();
+</script>
+</body>
+</html>

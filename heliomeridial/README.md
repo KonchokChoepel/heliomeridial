@@ -1,0 +1,71 @@
+# Heliomeridial: Calendar Compass Clock
+
+**The sky at your place, in card and a skewer. No batteries.**
+
+By Aidan John Walsh.
+
+*In memory of Rod Suskin, astrologer and sangoma, my teacher.*
+
+![The Heliomeridial disc](docs/img/disc.png)
+
+The Heliomeridial is a working model of the sky that you print, cut and build at home. A level horizon ring, a meridian ring that sets your latitude, an axis pointing at the celestial pole, an equator ring of hours, and at the centre the Heliomeridial disc: the ecliptic, the Sun's own plane, tilted 23.44° to the equator. Set right, the disc stands edge-on to the Sun. From any one of the clock, the Sun or a calendar date, it gives the others, together with the Ascendant, the MC and the declination of any degree of the zodiac.
+
+It is the companion to [The 36 Calendar Analog Ephemeris](https://github.com/KonchokChoepel/analog-mean-ephemeris): the calendars say where every cycle stands; the Heliomeridial puts those degrees into the sky over your head.
+
+![The printable parts](docs/img/parts.png)
+
+## Download
+
+| File | What it is |
+|---|---|
+| [`print/Heliomeridial_Lite.pdf`](print/Heliomeridial_Lite.pdf) | **Heliomeridial Lite: the sky on one sheet.** Every part on one A4 page, instructions overleaf; a skewer and a jar. Reads the Ascendant and MC from the clock, and the time from the Sun, anywhere |
+| [`print/Heliomeridial_Universal.pdf`](print/Heliomeridial_Universal.pdf) | **The instrument, for anywhere** (7 A4 pages): build guide, the six readings, worked examples, then the horizon ring, meridian ring with droplet gauge and ankh sight, equator ring and disc, each face front and back. Its hours read local mean time |
+| [`print/Heliomeridial_Cape_Town.pdf`](print/Heliomeridial_Cape_Town.pdf) | The same, with the equator ring reading South African clock time (SAST) at Cape Town |
+| [Your own clock ring](https://konchokchoepel.github.io/heliomeridial/) | Enter your longitude and time zone and print an equator ring that reads your own clock |
+
+Print at 100% (each sheet carries a 100 mm check bar). The digital files are free, always.
+
+## What it reads
+
+| | Reading | One move |
+|---|---|---|
+| A | **The sky now**, from the clock | Turn today's date mark to the clock time; read the Ascendant on the eastern horizon and the MC on the meridian |
+| B | **The time**, from the Sun | Turn the disc edge-on to the Sun; today's date mark points at the clock time |
+| C | **True north**, from the Sun and the clock | Set as in A; turn the whole instrument until the disc stands edge-on |
+| D | **Your latitude**, from the Sun | Set as in A with north true; slide the meridian ring until the disc stands edge-on |
+| E | **Any body**, from the 36 Calendars | Declination on the meridian ring; rising, culminating and setting times; rising direction by the thread; the heliocentric Earth opposite the Sun |
+| F | **The pole**, at night | Sight along the axis through the ankh loop |
+
+## How it works, in brief
+
+- **The disc is the ecliptic.** It turns about the polar axis once a day, held at 23.44° to the equator by the droplet: the ankh's droplet, at twice Earth's tilt, is the cone the ecliptic's pole sweeps around the celestial pole.
+- **The Ascendant and MC are read, not calculated.** The Ascendant is where the disc's rim meets the horizon in the east; the MC is where it crosses the meridian. Every latitude, every hour.
+- **The equation of time is built in.** The red date band on the disc places each day's mark at the mean Sun, so the clock sets the disc directly, with no table.
+- **Edge-on to the Sun.** The Sun always lies in the ecliptic, so the disc is edge-on to it when, and only when, it is set right. The Sun sets the instrument by itself.
+- **Both hemispheres, one instrument.** Raise the south pole in the south and the north pole in the north; nothing is relabelled.
+
+## The proof
+
+`verify/simulate.py` models the assembled instrument as vectors, sets it exactly as the printed instructions say, and compares what the disc shows with the standard chart formulas for Cape Town, London, New York and Quito. They agree to within 0.01°, and the disc is edge-on to the Sun in every case. Above the polar circles the ecliptic can cross the eastern horizon while descending; there the instrument shows the true eastern crossing, which is where chart conventions differ.
+
+A card build lands within a few degrees (Lite, at 55% scale, a little wider); wood or brass, closer. Builders' readings are welcome as issues.
+
+## Build it yourself
+
+Every page comes from one script, and nothing is edited by hand.
+
+```bash
+pip install -r requirements.txt          # matplotlib, and the DejaVu fonts
+cd src
+python3 heliomeridial.py --lite --out ../print/Heliomeridial_Lite.pdf
+python3 heliomeridial.py --out ../print/Heliomeridial_Universal.pdf
+python3 heliomeridial.py --place "Cape Town" --lon 18.42 --zone-meridian 30 --zone SAST \
+        --out ../print/Heliomeridial_Cape_Town.pdf
+python3 ../verify/simulate.py            # the proof
+```
+
+## Licence
+
+Copyright © 2026 Aidan John Walsh. Content under [CC BY-SA 4.0](LICENSE-CONTENT), code under [GPL-3.0](LICENSE-CODE): use, print, build, sell and adapt freely, credit the source, and release changes under the same licence. No part of it may be made proprietary. See [`LICENSE`](LICENSE).
+
+[github.com/KonchokChoepel](https://github.com/KonchokChoepel)
